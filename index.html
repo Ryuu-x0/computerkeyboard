@@ -1,48 +1,770 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#5546d8"><title>English Number Memory 24</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f5f6ff;color:#20223a;font-family:system-ui,sans-serif}main{max-width:680px;margin:auto;padding:18px 14px 35px}header{text-align:center;padding:12px 4px 20px}h1{font-size:1.8rem;margin:8px 0}.muted{color:#6d6e84;font-size:.88rem;line-height:1.5}.card{background:white;border:1px solid #e7e6f3;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px #28215b0a}label,.tag{font-size:.83rem;font-weight:750;color:#6d6e84}select,button{font:inherit}select{width:100%;padding:12px;border:1px solid #e7e6f3;border-radius:12px;margin:8px 0 12px}button{border:0;border-radius:13px;padding:13px;min-height:46px;font-weight:750;cursor:pointer}.primary{background:#5546d8;color:white;width:100%}.soft{background:#eeebff;color:#5546d8}.neutral{background:#f1f2f8;color:#44465c}.prompt{font-size:1.25rem;font-weight:780;line-height:1.5;margin:18px 0}.choices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.choice{background:#f7f7fc;border:1px solid #e7e6f3;text-align:left;overflow-wrap:anywhere}.choice:disabled{opacity:1}.good{background:#e6f8ef!important;border-color:#8bd6b2!important;color:#145d40}.bad{background:#fff0f0!important;border-color:#e9a1a7!important;color:#8f2633}.feedback{padding:12px;border-radius:12px;margin-top:12px;line-height:1.5}.hidden{display:none!important}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{text-align:center;background:#f7f7fc;border-radius:12px;padding:10px}.stat strong{display:block;font-size:1.3rem}.stat span{font-size:.75rem;color:#6d6e84}.bar{height:8px;background:#eeeef7;border-radius:9px;margin-top:12px;overflow:hidden}.bar div{height:100%;background:#5546d8;width:0}details{border-top:1px solid #eeeef7;padding:11px 0}summary{font-weight:700;cursor:pointer}details p{color:#6d6e84;line-height:1.5}@media(max-width:380px){.choices{grid-template-columns:1fr}}
-</style></head><body><main>
-<header><div style="color:#5546d8;font-weight:800;letter-spacing:.08em;font-size:.8rem">STUDY • RECALL • SPEAK</div><h1>🎲 English Number Memory</h1><p class="muted">เกมฝึกจำหมายเลขประโยคภาษาอังกฤษทั้ง 24 ข้อ<br>เหมาะสำหรับมือถือ</p></header>
-<section class="card"><label for="mode">เลือกโหมดฝึก</label><select id="mode"><option value="prompt">โหมด 1: สุ่มประโยค → เลือกหมายเลข</option><option value="number">โหมด 2: สุ่มหมายเลข → เลือกประโยค</option></select><p class="muted" id="help">ดูประโยคแล้วเลือกหมายเลขที่ตรงกัน (1–24)</p><button class="primary" id="start">เริ่ม / สุ่มข้อใหม่</button></section>
-<section class="card hidden" id="game"><div style="display:flex;justify-content:space-between;gap:8px"><span class="tag" id="task">เลือกหมายเลขที่ตรงกับประโยค</span><span class="tag" id="round">รอบ 1</span></div><div class="prompt" id="prompt"></div><div class="muted" id="instruction">เลือกคำตอบด้านล่าง</div><div class="choices" id="choices"></div><div id="feedback" class="feedback hidden"></div><div class="actions hidden" id="nextrow"><button class="soft" id="next">ข้อต่อไป →</button><button class="neutral" id="show">ดูเฉลย</button></div></section>
-<section class="card"><div class="tag">คะแนนการฝึก</div><div class="stats" style="margin-top:10px"><div class="stat"><strong id="attempts">0</strong><span>ตอบแล้ว</span></div><div class="stat"><strong id="correct">0</strong><span>ถูก</span></div><div class="stat"><strong id="missed">0</strong><span>ต้องทบทวน</span></div></div><div class="bar"><div id="bar"></div></div><div class="actions"><button class="neutral" id="review">ฝึกข้อที่ตอบผิด</button><button class="neutral" id="reset">เริ่มคะแนนใหม่</button></div><p class="muted">คะแนนอยู่ระหว่างเปิดหน้านี้ หากปิดหรือรีโหลดหน้าอาจเริ่มใหม่</p></section>
-<section class="card"><h2 style="font-size:1.1rem;margin-top:0">📚 รายการประโยคทั้ง 24 ข้อ</h2><p class="muted">แตะเพื่อเปิดดูคำถามหรือคำตอบ</p><div id="all"></div></section><p class="muted" style="text-align:center">ฝึกจับฉลากภาษาอังกฤษ • 24 หมายเลข</p></main>
-<script>
-const items=[
-[1,"QUESTION","Could you tell me your name, please?"],
-[2,"QUESTION","Where are you from?"],
-[3,"QUESTION","What's she doing?"],
-[4,"QUESTION","What languages do you speak?"],
-[5,"QUESTION","Could I have your student ID number?"],
-[6,"QUESTION","Where's the teapot?"],
-[7,"QUESTION","Is Jack sleeping?"],
-[8,"QUESTION","Does Anna live in France?"],
-[9,"QUESTION","What's your address?"],
-[10,"QUESTION",'How do you spell "Italian"?'],
-[11,"QUESTION","Where are my slippers?"],
-[12,"QUESTION","Where are you going?"],
-[13,"ANSWER","Sure, it's Linda Lee."],
-[14,"ANSWER","I'm from Italy."],
-[15,"ANSWER","She's exercising."],
-[16,"ANSWER","German and Spanish."],
-[17,"ANSWER","Yes, it's 166-22-8554."],
-[18,"ANSWER","It's in the kitchen cabinet."],
-[19,"ANSWER","No, he's studying English."],
-[20,"ANSWER","No, she lives in Canada."],
-[21,"ANSWER","It's 169 Main Street."],
-[22,"ANSWER","I-T-A-L-I-A-N."],
-[23,"ANSWER","They're under the bed."],
-[24,"ANSWER","I'm going home."]
-].map(([n,type,text])=>({n,type,text}));
-const $=id=>document.getElementById(id);let current=null,attempts=0,correct=0,missed=new Set(),round=0,locked=false,reviewMode=false,queue=[];
-function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function stats(){$("attempts").textContent=attempts;$("correct").textContent=correct;$("missed").textContent=missed.size;$("bar").style.width=(attempts?correct/attempts*100:0)+"%"}
-function modeHelp(){$("help").textContent=$("mode").value==="prompt"?"ดูประโยคคำถามหรือคำตอบ แล้วเลือกหมายเลขที่ตรงกัน (1–24)":"ระบบสุ่มหมายเลข แล้วเลือกประโยคที่ตรงกับหมายเลขนั้น"}
-$("mode").addEventListener("change",modeHelp);
-function newQ(){locked=false;round++;$("round").textContent="รอบ "+round;$("feedback").className="feedback hidden";$("nextrow").classList.add("hidden");$("game").classList.remove("hidden");let n;if(reviewMode&&queue.length)n=queue.shift();else{reviewMode=false;n=items[Math.floor(Math.random()*24)].n}current=items.find(x=>x.n===n);$("choices").innerHTML="";if($("mode").value==="prompt"){$("task").textContent="ประโยคนี้เป็นหมายเลขใด?";$("prompt").textContent=current.text;$("instruction").textContent="เลือกหมายเลข 1–24";let a=[current.n];while(a.length<4){let x=1+Math.floor(Math.random()*24);if(!a.includes(x))a.push(x)}shuffle(a).forEach(x=>choice(String(x),x===current.n))}else{$("task").textContent="หมายเลข "+current.n+" ตรงกับประโยคใด?";$("prompt").textContent="หมายเลข "+current.n;$("instruction").textContent="เลือกประโยคที่ตรงกับหมายเลขนี้";let a=[current];while(a.length<4){let x=items[Math.floor(Math.random()*24)];if(!a.some(y=>y.n===x.n))a.push(x)}shuffle(a).forEach(x=>choice(x.text,x.n===current.n))}}
-function choice(label,yes){let b=document.createElement("button");b.className="choice";b.textContent=label;b.onclick=()=>answer(b,yes);$("choices").appendChild(b)}
-function answer(btn,yes){if(locked)return;locked=true;attempts++;let bs=[...$("choices").children];bs.forEach(b=>b.disabled=true);if(yes){correct++;missed.delete(current.n);btn.classList.add("good");$("feedback").className="feedback good";$("feedback").textContent="✓ ถูกต้อง! หมายเลข "+current.n+" — "+current.text}else{missed.add(current.n);btn.classList.add("bad");bs.forEach(b=>{if(b.textContent===($("mode").value==="prompt"?String(current.n):current.text))b.classList.add("good")});$("feedback").className="feedback bad";$("feedback").textContent="ยังไม่ถูกครับ คำตอบคือหมายเลข "+current.n+" — "+current.text}$("nextrow").classList.remove("hidden");stats()}
-$("start").onclick=()=>{reviewMode=false;queue=[];newQ()};$("next").onclick=newQ;$("show").onclick=()=>alert("หมายเลข "+current.n+"\n"+current.type+"\n"+current.text);
-$("review").onclick=()=>{if(!missed.size){alert("ยังไม่มีข้อที่ตอบผิด ลองเล่นก่อนนะครับ");return}reviewMode=true;queue=shuffle([...missed]);newQ()};
-$("reset").onclick=()=>{if(confirm("ล้างคะแนนและเริ่มใหม่หรือไม่?")){attempts=0;correct=0;missed.clear();round=0;reviewMode=false;queue=[];$("game").classList.add("hidden");stats()}};
-items.forEach(x=>{let d=document.createElement("details"),s=document.createElement("summary"),p=document.createElement("p");s.textContent="ข้อ "+x.n+" · "+x.type;p.textContent=x.text;d.append(s,p);$("all").append(d)});stats();modeHelp();
-</script></body></html>
+```html
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lao Key Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Lao:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'Inter', 'Noto Sans Lao', 'Phetsarath OT', sans-serif;
+      --font-lao: 'Noto Sans Lao', 'Phetsarath OT', sans-serif;
+
+      /* Light Theme */
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #eef0f4;
+      --border: #d8dce3;
+      --text: #111827;
+      --text-muted: #6b7280;
+
+      /* Keycap Colors (Light) */
+      --key-bg: #1e2229;
+      --key-border: #343a46;
+      --key-hover: #2a303b;
+      --key-shadow: 0 3px 0 #0d0f12;
+      --eng-base: #93c5fd;
+      --eng-shift: #60a5fa;
+      --lao-base: #fcd34d;
+      --lao-shift: #fb923c;
+
+      /* Semantic */
+      --accent: #2563eb;
+      --accent-text: #ffffff;
+      --good: #16a34a;
+      --good-bg: rgba(22, 163, 74, 0.14);
+      --bad: #dc2626;
+      --bad-bg: rgba(220, 38, 38, 0.14);
+      --highlight: #f59e0b;
+    }
+
+    html.dark {
+      --bg: #0d1015;
+      --surface: #161b22;
+      --surface-2: #21262d;
+      --border: #30363d;
+      --text: #f0f6fc;
+      --text-muted: #8b949e;
+
+      --key-bg: #1b2028;
+      --key-border: #363e4a;
+      --key-hover: #262d38;
+      --key-shadow: 0 3px 0 #06080a;
+      --eng-base: #7dd3fc;
+      --eng-shift: #38bdf8;
+      --lao-base: #fde047;
+      --lao-shift: #fb923c;
+
+      --accent: #3b82f6;
+      --accent-text: #ffffff;
+      --good: #22c55e;
+      --good-bg: rgba(34, 197, 94, 0.16);
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.16);
+      --highlight: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .brand-badge {
+      font-family: var(--font-lao);
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Buttons & Pills */
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: transform 0.08s, background 0.15s, border-color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    button.icon-btn {
+      padding: 7px 10px;
+    }
+
+    /* Control Bar */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .layer-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .pill.on[data-layer="engBase"] {
+      background: rgba(59, 130, 246, 0.16);
+      color: #2563eb;
+      border-color: #3b82f6;
+    }
+    html.dark .pill.on[data-layer="engBase"] { color: #7dd3fc; }
+
+    .pill.on[data-layer="engShift"] {
+      background: rgba(14, 165, 233, 0.16);
+      color: #0284c7;
+      border-color: #0ea5e9;
+    }
+    html.dark .pill.on[data-layer="engShift"] { color: #38bdf8; }
+
+    .pill.on[data-layer="laoBase"] {
+      background: rgba(234, 179, 8, 0.18);
+      color: #b45309;
+      border-color: #eab308;
+    }
+    html.dark .pill.on[data-layer="laoBase"] { color: #fde047; }
+
+    .pill.on[data-layer="laoShift"] {
+      background: rgba(249, 115, 22, 0.18);
+      color: #c2410c;
+      border-color: #f97316;
+    }
+    html.dark .pill.on[data-layer="laoShift"] { color: #fb923c; }
+
+    .pill.hard-on {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border-color: var(--bad);
+    }
+
+    /* Prompt / HUD Card */
+    .hud {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-chips {
+      display: flex;
+      gap: 10px;
+    }
+
+    .stat-val {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .prompt-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 92px;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .prompt-badge {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+
+    .prompt-char {
+      font-family: var(--font-lao);
+      font-size: 2.6rem;
+      line-height: 1.2;
+      font-weight: 700;
+      min-width: 76px;
+      padding: 4px 18px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(64px, 110px));
+      gap: 8px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .choice-btn {
+      font-family: var(--font-lao);
+      font-size: 1.5rem;
+      font-weight: 700;
+      padding: 10px 6px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+    }
+
+    .choice-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .choice-btn.correct {
+      background: var(--good-bg);
+      border-color: var(--good);
+      color: var(--good);
+    }
+
+    .choice-btn.wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+
+    .feedback-line {
+      font-size: 0.85rem;
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+    .feedback-line.good { color: var(--good); }
+    .feedback-line.bad { color: var(--bad); }
+
+    /* Keyboard Container */
+    .kb-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .keyboard {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 680px;
+      max-width: 940px;
+      margin: 0 auto;
+      user-select: none;
+    }
+
+    .kb-row {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 6px;
+    }
+
+    /* Slight QWERTY stagger matching physical layout */
+    .kb-row[data-row="1"] { padding-left: 1.5%; }
+    .kb-row[data-row="2"] { padding-left: 3.5%; padding-right: 3.5%; grid-template-columns: repeat(11, 1fr); }
+    .kb-row[data-row="3"] { padding-left: 1%; }
+
+    .key {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      min-height: 50px;
+      background: var(--key-bg);
+      border: 1.5px solid var(--key-border);
+      border-radius: 10px;
+      box-shadow: var(--key-shadow);
+      padding: 4px 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      cursor: pointer;
+      transition: transform 0.06s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+
+    .key:hover:not(.blank) {
+      background: var(--key-hover);
+      border-color: #64748b;
+    }
+
+    .key:active:not(.blank) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #06080a;
+    }
+
+    .key.blank {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .key.target-highlight {
+      border-color: var(--highlight);
+      box-shadow: 0 0 0 2px var(--highlight), var(--key-shadow);
+      background: #2e2614;
+    }
+
+    .key.flash-good {
+      border-color: var(--good) !important;
+      background: #143622 !important;
+      box-shadow: 0 0 0 2px var(--good) !important;
+    }
+
+    .key.flash-bad {
+      border-color: var(--bad) !important;
+      background: #3b1518 !important;
+      box-shadow: 0 0 0 2px var(--bad) !important;
+    }
+
+    /* Corner glyphs */
+    .g {
+      font-family: var(--font-lao);
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      font-weight: 600;
+      transition: opacity 0.15s;
+    }
+
+    .g.engShift {
+      grid-area: 1 / 1;
+      justify-content: flex-start;
+      align-items: flex-start;
+      font-size: clamp(0.68rem, 1.1vw, 0.82rem);
+      color: var(--eng-shift);
+    }
+
+    .g.laoShift {
+      grid-area: 1 / 2;
+      justify-content: flex-end;
+      align-items: flex-start;
+      font-size: clamp(0.75rem, 1.25vw, 0.95rem);
+      color: var(--lao-shift);
+    }
+
+    .g.engBase {
+      grid-area: 2 / 1;
+      justify-content: flex-start;
+      align-items: flex-end;
+      font-size: clamp(0.78rem, 1.3vw, 0.95rem);
+      color: var(--eng-base);
+      font-weight: 700;
+    }
+
+    .g.laoBase {
+      grid-area: 2 / 2;
+      justify-content: flex-end;
+      align-items: flex-end;
+      font-size: clamp(0.85rem, 1.45vw, 1.1rem);
+      color: var(--lao-base);
+      font-weight: 700;
+    }
+
+    .g.masked {
+      opacity: 0;
+    }
+
+    .key.peek .g {
+      opacity: 1 !important;
+    }
+
+    /* Home row tactile notch like sticker photo */
+    .home-bump {
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      background: #94a3b8;
+    }
+
+    /* Summary View */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .sum-box {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .sum-box .num {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .sum-box .lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .miss-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .miss-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-size: 0.88rem;
+    }
+
+    .miss-char {
+      font-family: var(--font-lao);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--lao-base);
+      background: var(--key-bg);
+      padding: 2px 10px;
+      border-radius: 8px;
+    }
+
+    /* Editable Data Drawer */
+    .editor-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .editor-panel.open {
+      display: flex;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .table-scroll {
+      max-height: 300px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    th {
+      background: var(--surface-2);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    td input {
+      width: 56px;
+      text-align: center;
+      font-family: var(--font-lao);
+      font-size: 0.95rem;
+      padding: 4px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    textarea.json-box {
+      width: 100%;
+      min-height: 200px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .prompt-char { font-size: 2.2rem; }
+      .choices-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Bar -->
+    <header>
+      <div class="brand">
+        <span class="brand-badge">ລາວ</span>
+        <span>Key Trainer</span>
+      </div>
+      <div class="header-actions">
+        <button id="btnEditor" title="Edit key mapping">Edit Data</button>
+        <button id="btnTheme" class="icon-btn" title="Toggle Light/Dark">🌓</button>
+      </div>
+    </header>
+
+    <!-- Mode & Layer Controls -->
+    <div class="controls">
+      <div class="seg-group" id="modeGroup">
+        <button data-mode="find" class="active">Find Key</button>
+        <button data-mode="name">Name Key</button>
+        <button data-mode="study">Study</button>
+      </div>
+
+      <div class="layer-pills" id="layerGroup">
+        <button class="pill" data-layer="engBase">Eng Base</button>
+        <button class="pill" data-layer="engShift">Eng Shift</button>
+        <button class="pill on" data-layer="laoBase">Lao Base</button>
+        <button class="pill on" data-layer="laoShift">Lao Shift</button>
+        <button class="pill" id="btnHard">Hard</button>
+      </div>
+    </div>
+
+    <!-- Active Quiz / Study HUD -->
+    <section class="hud" id="hudPanel">
+      <div class="stats-row">
+        <div class="stat-chips" id="quizStats">
+          <span>Q: <span class="stat-val" id="statProgress">1/12</span></span>
+          <span>Score: <span class="stat-val" id="statScore">0</span></span>
+          <span>Streak: <span class="stat-val" id="statStreak">0</span></span>
+        </div>
+        <div id="studyHint" class="hidden">Toggle layers above or tap keys to peek</div>
+        <button id="btnRestart" style="padding: 4px 10px; font-size: 0.78rem;">Reset</button>
+      </div>
+
+      <div class="prompt-area" id="promptArea">
+        <span class="prompt-badge" id="promptBadge">Lao Base</span>
+        <div class="prompt-char" id="promptChar">ກ</div>
+        <div class="choices-grid hidden" id="choicesGrid"></div>
+        <div class="feedback-line" id="feedbackLine"></div>
+      </div>
+    </section>
+
+    <!-- Round End Summary -->
+    <section class="summary-card hidden" id="summaryPanel">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:1.05rem;">Round Complete</h3>
+        <div style="display:flex; gap:8px;">
+          <button id="btnReplayMissed" class="active">Replay Missed</button>
+          <button id="btnNewRound">New Round</button>
+        </div>
+      </div>
+
+      <div class="summary-stats">
+        <div class="sum-box">
+          <div class="num" id="sumScore">0/12</div>
+          <div class="lbl">First-Try</div>
+        </div>
+        <div class="sum-box">
+          <div class="num" id="sumAcc">0%</div>
+          <div class="lbl">Accuracy</div>
+        </div>
+        <div class="sum-box">
+          <div class="num" id="sumStreak">0</div>
+          <div class="lbl">Best Streak</div>
+        </div>
+      </div>
+
+      <div id="missSection">
+        <div style="font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:6px;">Missed Keys</div>
+        <div class="miss-list" id="missList"></div>
+      </div>
+    </section>
+
+    <!-- Visual Sticker Keyboard -->
+    <div class="kb-wrap">
+      <div class="keyboard" id="keyboard"></div>
+    </div>
+
+    <!-- Separated Editable Key Mapping Panel -->
+    <section class="editor-panel" id="editorPanel">
+      <div class="editor-toolbar">
+        <div class="seg-group">
+          <button id="tabTable" class="active">Table View</button>
+          <button id="tabJson">JSON View</button>
+        </div>
+        <div class="seg-group">
+          <button id="btnApplyData" class="active">Save & Apply</button>
+          <button id="btnResetData">Restore Default</button>
+          <button id="btnCloseEditor">Close</button>
+        </div>
+      </div>
+      <div id="editorMsg" style="font-size:0.8rem; color:var(--good);"></div>
+
+      <div class="table-scroll" id="tableEditorWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Row</th>
+              <th>Key</th>
+              <th>Eng Base (BL)</th>
+              <th>Eng Shift (TL)</th>
+              <th>Lao Base (BR)</th>
+              <th>Lao Shift (TR)</th>
+            </tr>
+          </thead>
+          <tbody id="editorTableBody"></tbody>
+        </table>
+      </div>
+
+      <textarea class="json-box hidden" id="jsonEditorBox" spellcheck="false"></textarea>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. SEPARATED KEYBOARD DATA (4 rows: 12, 12, 11, 12 keys matching sticker)
+       ========================================================================= */
+    const DEFAULT_KEYBOARD_DATA = [
+      // Row 1 (12 keys)
+      { id: "r1k1",  row: 0, engBase: "1",  engShift: "!",  laoBase: "ຢ",  laoShift: "1" },
+      { id: "r1k2",  row: 0, engBase: "2",  engShift: "@",  laoBase: "ຟ",  laoShift: "2" },
+      { id: "r1k3",  row: 0, engBase: "3",  engShift: "#",  laoBase: "ໂ",  laoShift: "3" },
+      { id: "r1k4",  row: 0, engBase: "4",  engShift: "$",  laoBase: "ຖ",  laoShift: "4" },
+      { id: "r1k5",  row: 0, engBase: "5",  engShift: "%",  laoBase: "◌ຸ", laoShift: "◌໌" },
+      { id: "r1k6",  row: 0, engBase: "6",  engShift: "^",  laoBase: "◌ູ", laoShift: "◌ຼ" },
+      { id: "r1k7",  row: 0, engBase: "7",  engShift: "&",  laoBase: "ຄ",  laoShift: "5" },
+      { id: "r1k8",  row: 0, engBase: "8",  engShift: "*",  laoBase: "ຕ",  laoShift: "6" },
+      { id: "r1k9",  row: 0, engBase: "9",  engShift: "(",  laoBase: "ຈ",  laoShift: "7" },
+      { id: "r1k10", row: 0, engBase: "0",  engShift: ")",  laoBase: "ຂ",  laoShift: "8" },
+      { id: "r1k11", row: 0, engBase: "-",  engShift: "_",  laoBase: "ຊ",  laoShift: "9" },
+      { id: "r1k12", row: 0, engBase: "=",  engShift: "+",  laoBase: "◌ໍ"
